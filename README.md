@@ -1,54 +1,53 @@
 # Ghost Arms Fix
 
-Removes the faint second pair of arms around characters in cutscenes.
+Removes the faint second pair of arms that you see around characters in cutscenes when the upscaler of [SA Proper Shaders](https://www.patreon.com/djjr) is on.
 
-An add-on for GTA San Andreas. It is part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game. That repository lists all the parts.
+This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl17/gtasa-mods), the way in which I play the game.
 
 ## What you need
 
-- GTA San Andreas **1.0 US** (`gta_sa.exe`). Other versions have other addresses, and Steam and Rockstar copies must be downgraded first.
+- GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
 - [SA Proper Shaders](https://www.patreon.com/djjr) 12-26 by Junior_Djjr and Jéssica Natália, with its upscaler on.
+- [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
 
 1. Install everything under "What you need".
-2. Build the add-on, see "Build". There are no ready builds here yet.
-3. Close the game and put the `.asi` file into a new folder in `modloader`, for example `modloader/Ghost Arms Fix/`.
-4. Start the game. The `.log` file next to the add-on says whether it works. To remove the add-on, delete the file again.
+2. Download this repository and build the add-on, see [Build and tests](#build-and-tests). You get the file `AppRecipes.GhostArms.asi`.
+3. Close the game. Make a new folder in `modloader`, for example `modloader/Ghost Arms Fix`, and copy `AppRecipes.GhostArms.asi` into it.
+4. Start the game. Then open `AppRecipes.GhostArms.log`, which is in the same folder. The line `1.0.0 on.` means that the add-on works.
 
-I install my own setup with [App Recipes](https://github.com/Jorl17/app-recipes), my personal tool that puts a whole modded game together from a recipe. You do not need it for this add-on.
+To remove the add-on, delete that folder.
+
+I normally install my whole game with [App Recipes](https://github.com/Jorl17/app-recipes), my personal installer. You do not need it here.
 
 ## How it works
 
-AppRecipes.GhostArms.asi 1.0.0: removes the faint second pair of arms around characters in the cutscenes of GTA San
-Andreas with SA Proper Shaders 12-26 and its upscaler.
+**The problem.** The upscaler needs the motion of each character on the screen. In Proper Shaders, the record of a character has space for 36 bones (112 shader registers). Many characters in cutscenes have more, for example 61. Such a character is recorded without bones, and its motion is drawn as a stiff body with the arms at the sides. The upscaler then blends the wrong pixels there, and you see a second pair of arms.
 
-Proper Shaders draws the motion of each character for the upscaler. The record of a character has space for 112
-shader registers of bones, which is 36 bones. Many cutscene characters have more, for example 61. Proper Shaders then
-records them without bones and draws their motion as a stiff body with the arms at the sides, so the upscaler blends
-the wrong pixels there.
+**The fix.** We change the target of one jump, the one for characters with too many bones. It now leaves the function before the character is marked as recorded. Without that mark no motion is drawn for the character, and the upscaler uses the motion of the camera, as for the rest of the scene.
 
-We change the jump that is taken for too many bones, so that it leaves the function before the character is marked as
-recorded in this frame. Proper Shaders draws no motion for a character without that mark, and the upscaler uses the
-motion of the camera, as for the rest of the scene.
+We make the change only in the version of Proper Shaders that is listed above.
 
-AppRecipes.GhostArms.log, next to the .asi, says whether the change was made.
+### Offsets in ProperShaders.asi 12-26
 
-## Addresses
+The offsets count from the start of the loaded file:
 
-What we read, call or change in `gta_sa.exe` 1.0 US, with the names from the source:
-
-| Address | Name | |
+| Address | Name in the source | What it is |
 |---|---|---|
-| `0x48D000` | `PS_IMAGE_SIZE` |  |
+| `0x902C3` | `LIMIT_CHECK` | `cmp edi, 0x70` and the jump that we change, in the function at `0x900B0` that records a mesh. The jump now leads to the end of that function, `0x9030E` |
 
-## Build
+## Build and tests
 
-`sh build.sh`, with the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) (i686) in `PATH`.
+Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
 
-Tests: `test_ghost_arms.c`. The comment at the top of each one says how to run it.
+    sh build.sh
+
+The test runs the function from your own `ProperShaders.asi` for characters with different numbers of bones, before and after our change:
+
+    test_ghost_arms.exe <ProperShaders.asi>
 
 ## Licence
 
-GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods to their authors. This project has no connection to them.
+GNU General Public License, version 3, see [LICENSE](LICENSE). GTA San Andreas belongs to Rockstar Games, and the other mods belong to their authors. This project has no connection to them.
