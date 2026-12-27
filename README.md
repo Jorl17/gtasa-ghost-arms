@@ -24,11 +24,11 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 ## How it works
 
-**The problem.** The upscaler needs the motion of each character on the screen. In Proper Shaders, the record of a character has space for 36 bones (112 shader registers). Many characters in cutscenes have more, for example 61. Such a character is recorded without bones, and its motion is drawn as a stiff body with the arms at the sides. The upscaler then blends the wrong pixels there, and you see a second pair of arms.
+**The problem.** The upscaler needs the motion of each character on the screen. In [Proper Shaders](https://www.patreon.com/djjr), the record of a character has space for 36 bones (112 shader registers). Many characters in cutscenes have more, for example 61. Such a character is recorded without bones, and its motion is drawn as a stiff body with the arms at the sides. The upscaler then blends the wrong pixels there, and you see a second pair of arms.
 
 **The fix.** We change the target of one jump, the one for characters with too many bones. It now leaves the function before the character is marked as recorded. Without that mark no motion is drawn for the character, and the upscaler uses the motion of the camera, as for the rest of the scene.
 
-We make the change only in the version of Proper Shaders that is listed above.
+We make the change only in the version of [Proper Shaders](https://www.patreon.com/djjr) that is listed above.
 
 ### Offsets in ProperShaders.asi 12-26
 
@@ -40,7 +40,7 @@ The offsets count from the start of the loaded file:
 
 ## Build and tests
 
-Put the `bin` folder of llvm-mingw in `PATH` and run this in a shell such as Git Bash:
+Put the `bin` folder of [llvm-mingw](https://github.com/mstorsjo/llvm-mingw) in `PATH` and run this in a shell such as [Git Bash](https://git-scm.com/downloads):
 
     sh build.sh
 
