@@ -8,7 +8,7 @@ This is one part of [my custom GTA San Andreas mod set](https://github.com/Jorl1
 
 - GTA San Andreas **1.0 US** (`gta_sa.exe`). If you have the Steam or the Rockstar version, downgrade it to 1.0 US first.
 - [Mod Loader](https://github.com/thelink2012/modloader) and an [ASI loader](https://github.com/ThirteenAG/Ultimate-ASI-Loader).
-- [SA Proper Shaders](https://www.patreon.com/djjr) 12-26 by Junior_Djjr and Jéssica Natália, with its upscaler on.
+- [SA Proper Shaders](https://www.patreon.com/djjr) 12-26 by Junior_Djjr and Jéssica Natália, with the upscaler on.
 - [llvm-mingw](https://github.com/mstorsjo/llvm-mingw), to build the add-on. There is no finished file to download yet.
 
 ## Install
@@ -24,7 +24,7 @@ I normally install my whole game with [App Recipes](https://github.com/Jorl17/ap
 
 ## How it works
 
-**The problem.** The upscaler needs the motion of each character on the screen. In [Proper Shaders](https://www.patreon.com/djjr), the record of a character has space for 36 bones (112 shader registers). Many characters in cutscenes have more, for example 61. Such a character is recorded without bones, and its motion is drawn as a stiff body with the arms at the sides. The upscaler then blends the wrong pixels there, and you see a second pair of arms.
+**The problem.** The upscaler needs the motion of each character on the screen. In [Proper Shaders](https://www.patreon.com/djjr), the record of a character has space for 36 bones (112 shader registers). Many characters in cutscenes have more, for example 61. Such a character is recorded without bones, and drawn as a stiff body with the arms at the sides. The upscaler then blends the wrong pixels there, and you see a second pair of arms.
 
 **The fix.** We change the target of one jump, the one for characters with too many bones. It now leaves the function before the character is marked as recorded. Without that mark no motion is drawn for the character, and the upscaler uses the motion of the camera, as for the rest of the scene.
 
